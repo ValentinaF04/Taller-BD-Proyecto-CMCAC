@@ -1,0 +1,29 @@
+:root {
+    --bs-primary: #1A4A7F;
+    --bs-primary-rgb: 26, 74, 127;
+    --bs-secondary: #6c757d;
+    --bs-light: #F9FAFB;
+    --bs-dark: #1F2937;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bs-light);
+    color: var(--bs-dark);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--bs-primary);
+    --bs-btn-border-color: var(--bs-primary);
+    --bs-btn-hover-bg: #123760;
+    --bs-btn-hover-border-color: #123760;
+}
+
+.hero {
+    background: linear-gradient(rgba(26, 74, 127, 0.7), rgba(26, 74, 127, 0.7)), url('https://via.placeholder.com/1920x400/cccccc/1A4A7F?text=CMC+Auditores') no-repeat center center;
+    background-size: cover;
+}
+
+.status-loading { background-color: #E6F4FF; color: #1A4A7F; }
+.status-error { background-color: #F8D7DA; color: #721C24; }
+.status-info { background-color: #D1ECF1; color: #0C5460; }
