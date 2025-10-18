@@ -16,32 +16,42 @@ const pageInfo = document.getElementById('page-info');
 
 // --- Inicialización ---
 document.addEventListener('DOMContentLoaded', () => {
-    btnConsultar.addEventListener('click', manejarConsulta);
-    prevPageBtn.addEventListener('click', () => changePage(currentPage - 1));
-    nextPageBtn.addEventListener('click', () => changePage(currentPage + 1));
+    if (btnConsultar) {
+        btnConsultar.addEventListener('click', manejarConsulta);
+    }
+    if (prevPageBtn) {
+        prevPageBtn.addEventListener('click', () => changePage(currentPage - 1));
+    }
+    if (nextPageBtn) {
+        nextPageBtn.addEventListener('click', () => changePage(currentPage + 1));
+    }
+    
+    const clearFiltersBtn = document.getElementById('clear-filters-btn');
+    if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener('click', () => {
+            detalleBody.innerHTML = ''; // Limpia la tabla
+            statusContainer.innerHTML = ''; // Limpia mensajes
+            statusContainer.className = '';
+            paginationControls.classList.add('d-none'); // Oculta paginación
+            // *** AJUSTE: Limpia los campos de filtro correctos ***
+            document.querySelector('input[placeholder="Nombre o RUN..."]').value = '';
+            document.querySelectorAll('input[type="date"]').forEach(input => input.value = '');
+        });
+    }
 });
 
 async function manejarConsulta() {
-    // 1. Mostrar la estructura del reporte y el mensaje de carga
     mostrarMensaje("Conectando con la base de datos...", "loading");
-    limpiarContenedores();
-    reportContainer.classList.remove('d-none'); // Muestra la sección de la tabla
+    detalleBody.innerHTML = ''; // Limpiamos la tabla anterior
 
     try {
-        // 2. LLAMADA REAL A LA API (a futuro)
-        // const response = await fetch(`${BASE_URL}/reporte-comisiones`);
-        // const datos = await response.json();
-        
-        // --- SIMULACIÓN PARA LA DEMO ---
-        // Simula una demora de la red y luego devuelve datos
         await new Promise(resolve => setTimeout(resolve, 1500)); 
+        // *** AJUSTE: Llama a la simulación con nuevos datos ***
         const datosSimulados = simularRespuestaAPI();
-        // --- FIN SIMULACIÓN ---
 
-        // 3. Procesar los datos recibidos
         if (datosSimulados && datosSimulados.detalle.length > 0) {
-            statusContainer.innerHTML = ''; // Limpiar mensaje de "cargando"
-            statusContainer.classList.remove('p-3');
+            statusContainer.innerHTML = ''; 
+            statusContainer.className = ''; 
             
             fullDetailData = datosSimulados.detalle;
             currentPage = 1;
@@ -54,10 +64,11 @@ async function manejarConsulta() {
     } catch (error) {
         console.error("Error al obtener datos:", error);
         mostrarMensaje("Error al conectar con el servidor. Verifique la consola.", "error");
-        reportContainer.classList.add('d-none');
+        paginationControls.classList.add('d-none');
     }
 }
 
+// *** FUNCIÓN ACTUALIZADA ***
 function renderizarPaginaDetalle() {
     detalleBody.innerHTML = ''; 
     
@@ -67,19 +78,20 @@ function renderizarPaginaDetalle() {
 
     let htmlFilas = '';
     datosPaginados.forEach(fila => {
+        // Formato para moneda chilena (sin decimales)
+        const formatCLP = (value) => value.toLocaleString('es-CL');
+
         htmlFilas += `
             <tr>
-                <td>${fila.MES_PROCESO}</td>
-                <td>${fila.ANNO_PROCESO}</td>
                 <td>${fila.RUN_AUDITOR}</td>
                 <td>${fila.NOMBRE_AUDITOR}</td>
                 <td>${fila.NOMBRE_PROFESION}</td>
-                <td class="text-end">${fila.COMISION_TOTAL_AUDIT.toLocaleString('es-CL')}</td>
-                <td class="text-end">${fila.COMISION_MONTO_AUDIT.toLocaleString('es-CL')}</td>
-                <td class="text-end">${fila.COMISION_PROP_CRITICA.toLocaleString('es-CL')}</td>
-                <td class="text-end">${fila.COMISION_EXTRA.toLocaleString('es-CL')}</td>
-                <td class="text-end fw-bold">${fila.TOTAL_COMISION_AUDIT.toLocaleString('es-CL')}</td>
-                <td class="text-end">${fila.TOTAL_COMISION_EMPRESA.toLocaleString('es-CL')}</td>
+                <td class="text-end">$${formatCLP(fila.SUELDO)}</td>
+                <td class="text-end">$${formatCLP(fila.DESCUENTOS)}</td>
+                <td class="text-end">$${formatCLP(fila.COM_BASE)}</td>
+                <td class="text-end">$${formatCLP(fila.COM_EXTRA)}</td>
+                <td class="text-end fw-bold">$${formatCLP(fila.TOTAL_IMPONIBLE)}</td>
+                <td class="text-end fw-bold">$${formatCLP(fila.TOTAL_LIQUIDO)}</td>
             </tr>
         `;
     });
@@ -89,15 +101,22 @@ function renderizarPaginaDetalle() {
 
 function actualizarControlesPaginacion() {
     const totalPages = Math.ceil(fullDetailData.length / ROWS_PER_PAGE);
+    
     if (totalPages <= 1) {
         paginationControls.classList.add('d-none');
         return;
     }
+    
     paginationControls.classList.remove('d-none');
     pageInfo.textContent = `Página ${currentPage} de ${totalPages}`;
+    
     prevPageBtn.disabled = currentPage === 1;
     nextPageBtn.disabled = currentPage === totalPages;
+    
+    prevPageBtn.classList.toggle('disabled', currentPage === 1);
+    nextPageBtn.classList.toggle('disabled', currentPage === totalPages);
 }
+
 
 function changePage(nuevaPagina) {
     const totalPages = Math.ceil(fullDetailData.length / ROWS_PER_PAGE);
@@ -115,24 +134,30 @@ function mostrarMensaje(texto, tipo) {
 function limpiarContenedores() {
     detalleBody.innerHTML = '';
     fullDetailData = [];
-    reportContainer.classList.add('d-none');
     paginationControls.classList.add('d-none');
 }
 
-// Simula una respuesta de la API con muchos datos para probar la paginación
+// *** FUNCIÓN DE SIMULACIÓN ACTUALIZADA ***
 function simularRespuestaAPI() {
-    const detalleLargo = Array.from({ length: 120 }, (_, i) => ({
-        MES_PROCESO: 6,
-        ANNO_PROCESO: 2022,
-        RUN_AUDITOR: `12.345.${100 + i}-k`,
-        NOMBRE_AUDITOR: `Auditor de Prueba ${i + 1}`,
-        NOMBRE_PROFESION: i % 2 === 0 ? 'Contador Auditor' : 'Ingeniero Informático',
-        COMISION_TOTAL_AUDIT: 3,
-        COMISION_MONTO_AUDIT: 200000,
-        COMISION_PROP_CRITICA: 25000,
-        COMISION_EXTRA: 15000,
-        TOTAL_COMISION_AUDIT: 240000,
-        TOTAL_COMISION_EMPRESA: 550000
-    }));
+    const detalleLargo = Array.from({ length: 120 }, (_, i) => {
+        const sueldo = 850000;
+        const descuentos = Math.round(sueldo * 0.2); // 170000
+        const comBase = 150000;
+        const comExtra = Math.floor(Math.random() * 6 + 1) * 10000; // 10k to 60k
+        const totalImponible = sueldo + comBase + comExtra;
+        const totalLiquido = totalImponible - descuentos;
+
+        return {
+            RUN_AUDITOR: `12.345.${100 + i}-k`,
+            NOMBRE_AUDITOR: `Auditor de Prueba ${i + 1}`,
+            NOMBRE_PROFESION: i % 2 === 0 ? 'Contador Auditor' : 'Ingeniero Informático',
+            SUELDO: sueldo,
+            DESCUENTOS: descuentos,
+            COM_BASE: comBase,
+            COM_EXTRA: comExtra,
+            TOTAL_IMPONIBLE: totalImponible,
+            TOTAL_LIQUIDO: totalLiquido
+        };
+    });
     return { detalle: detalleLargo };
 }

@@ -4,85 +4,157 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CMC Auditores y Consultores</title>
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header class="bg-white shadow-sm">
-        <nav class="navbar navbar-expand-lg container">
-            <a class="navbar-brand fw-bold fs-4 text-primary" href="#">CMC Auditores y Consultores</a>
-            <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="#report">Reporte</a>
-                <a class="nav-link" href="#contact">Contacto</a>
+    <header>
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold fs-4 text-primary" href="index.html">CMC Auditores y Consultores</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="#report">Reportes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Dashboard</a></li>
+                    <!--Dashboard es solamente una simulación de una página en donde se vería un 
+                    resumen de las auditorías generadas, es solamente para jugar con el diseño jeje-->
+                    <li class="nav-item ms-3">
+                        <a class="nav-link p-0" href="#">
+                            <div class="profile-icon">
+                                <img src="https://cdn-icons-png.flaticon.com/128/3135/3135715.png" alt="Foto de Perfil" class="profile-icon"">
+                            </div>
+                        </a>
+                    </li>
+                </ul>
             </div>
-        </nav>
-    </header>
-
-    <section class="hero text-white text-center py-4">
-        <div class="container">
-            <h1 class="display-5 fw-bold">Soluciones Innovadoras y Transparentes</h1>
-            <p class="fs-5">Su socio estratégico para el éxito empresarial.</p>
         </div>
-    </section>
+    </nav>
+</header>
 
-    <main class="container my-5">
-        <section id="report" class="bg-white p-5 rounded-3 shadow">
-            <div class="text-center mb-5">
-                <h2 class="display-6 fw-bold text-primary">Generador de Reportes de Comisiones</h2>
-                <p class="lead text-secondary mb-4">
-                    Presione el botón para generar el reporte detallado de comisiones. El sistema se conectará a la base de datos para obtener los datos más recientes.
-                </p>
-                <button id="generate-report-btn" class="btn btn-primary btn-lg px-5">
-                    <span class="material-icons align-middle me-2">bar_chart</span>
-                    Generar Reporte
-                </button>
-            </div>
+    <main class="container-fluid px-4 my-5">
+        
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <h2 class="fw-bolder mb-0">Reportes de Auditorías</h2>
+            <div class="dropdown">
+            <button class="btn btn-primary dropdown-toggle d-flex align-items-center" 
+                    type="button" 
+                    id="exportDropdownMenuButton" 
+                    data-bs-toggle="dropdown" 
+                    aria-expanded="false">
+                <i class="bi bi-download me-2"></i> Exportar
+            </button>
             
-            <div id="status-container" class="my-4"></div>
-            
-            <div id="report-container" class="d-none">
-                <h3 class="text-center fw-bold text-primary mb-4">TABLA DE DETALLE</h3>
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover">
-                        <thead class="table-light">
-                            <tr>
-                                <th>MES_PROCESO</th>
-                                <th>ANNO_PROCESO</th>
-                                <th>RUN_AUDITOR</th>
-                                <th>NOMBRE_AUDITOR</th>
-                                <th>NOMBRE_PROFESION</th>
-                                <th class="text-end">COMISION_TOTAL_AUDIT</th>
-                                <th class="text-end">COMISION_MONTO_AUDIT</th>
-                                <th class="text-end">COMISION_PROP_CRITICA</th>
-                                <th class="text-end">COMISION_EXTRA</th>
-                                <th class="text-end">TOTAL_COMISION_AUDIT</th>
-                                <th class="text-end">TOTAL_COMISION_EMPRESA</th>
-                            </tr>
-                        </thead>
-                        <tbody id="detalle-tbody">
-                            </tbody>
-                    </table>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="exportDropdownMenuButton">
+                <li>
+                    <a class="dropdown-item d-flex align-items-center" href="#" id="export-pdf-btn-new">
+                        <i class="bi bi-file-earmark-pdf-fill me-2 text-danger"></i> Exportar a PDF
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item d-flex align-items-center" href="#" id="export-excel-btn-new">
+                        <i class="bi bi-file-earmark-excel-fill me-2 text-success"></i> Exportar a Excel
+                    </a>
+                </li>
+            </ul>
+        </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-md-5">
+
+                <div class="text-primary mb-4">
+                <div class="row g-3 align-items-end mb-4 border-bottom pb-4">
+                    <div class="col-12 col-lg-4">
+                        <label class="form-label text-muted small ms-1">Buscar por Auditor</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" class="form-control" placeholder="Nombre o RUN...">
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label class="form-label text-muted small ms-1">Fecha Inicio</label>
+                        <input type="date" class="form-control" title="Fecha de inicio">
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label class="form-label text-muted small ms-1">Fecha Fin</label>
+                        <input type="date" class="form-control" title="Fecha de fin">
+                    </div>
+                    <div class="col-5 col-md-5 col-lg-2">
+                        <label class="form-label d-none d-lg-block">&nbsp;</label> 
+                        <button class="btn btn-outline-secondary w-100" id="clear-filters-btn">Limpiar Filtros</button>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label class="form-label d-none d-lg-block">&nbsp;</label> 
+                        <button class="btn btn-primary w-100" id="generate-report-btn">Generar Reporte</button>
+                    </div>
+                </div>  
+
+                <div id="status-container" class="my-4"></div>               
+                <div id="report-container">    
+                    <nav id="pagination-controls" class="d-none justify-content-end align-items-center mb-3">
+                        <span id="page-info" class="fw-bold text-secondary me-3"></span>
+                        <button id="prev-page" class="btn btn-outline-secondary btn-sm rounded-circle pagination-btn">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button id="next-page" class="btn btn-outline-secondary btn-sm rounded-circle pagination-btn ms-2">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </nav>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>RUN AUDITOR</th>
+                                    <th>NOMBRE AUDITOR</th>
+                                    <th>PROFESIÓN</th>
+                                    <th class="text-end">SUELDO</th>
+                                    <th class="text-end">DESC. LEGALES</th>
+                                    <th class="text-end">COM. BASE</th>
+                                    <th class="text-end">COM. EXTRA</th>
+                                    <th class="text-end">TOTAL IMPONIBLE</th>
+                                    <th class="text-end">TOTAL LÍQUIDO</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detalle-tbody">
+                                </tbody>
+                        </table>
+                    </div>
                 </div>
-                <nav id="pagination-controls" class="d-none justify-content-between align-items-center mt-4">
-                    <button id="prev-page" class="btn btn-secondary">Anterior</button>
-                    <span id="page-info" class="fw-bold"></span>
-                    <button id="next-page" class="btn btn-secondary">Siguiente</button>
-                </nav>
             </div>
-        </section>
+        </div>
     </main>
 
-    <footer id="contact" class="bg-dark text-white text-center py-4 mt-5">
-        <div class="container">
-            <h5 class="fw-bold">CMC Auditores y Consultores S.A.</h5>
-            <p class="mb-1">Avenida Providencia 1234, Oficina 56, Santiago, Chile</p>
-            <p class="mb-2">Contacto: (+56) 2 2123 4567 | Email: contacto@cmcauditores.cl</p>
-            <p class="text-white-50 small">&copy; 2025 CMC Auditores y Consultores. Todos los derechos reservados.</p>
-        </div>
-    </footer>
+
+    <footer class="footer">
+    <div class="footer-content-flex">
+        <p class="footer-item">
+            © CMC Auditores y Consultores S.A.
+        </p>
+
+        <p class="footer-item">
+            Avenida Providencia 4294, Oficina 86, Santiago, Chile
+        </p>
+
+        <p class="footer-item">
+            Contacto: (+56) 2 2123 4567 | Email: <a href="mailto:contacto@cmcauditores.cl">contacto@cmcauditores.cl</a>
+        </p>
+
+        <p class="footer-item">
+            2025 CMC Auditores y Consultores. Todos los derechos reservados.
+        </p>
+    </div>
+</footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>

@@ -2,14 +2,23 @@
     --bs-primary: #1A4A7F;
     --bs-primary-rgb: 26, 74, 127;
     --bs-secondary: #6c757d;
-    --bs-light: #F9FAFB;
+    --bs-light: #ebecec;
     --bs-dark: #1F2937;
 }
 
 body {
-    font-family: 'Montserrat', sans-serif;
     background-color: var(--bs-light);
     color: var(--bs-dark);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+
+
+/* 2. Le decimos al contenido principal (<main>) 
+      que "crezca" para ocupar todo el espacio sobrante */
+main {
+    flex-grow: 1;
+}
 }
 
 .btn-primary {
@@ -19,11 +28,125 @@ body {
     --bs-btn-hover-border-color: #123760;
 }
 
-.hero {
-    background: linear-gradient(rgba(26, 74, 127, 0.7), rgba(26, 74, 127, 0.7)), url('https://via.placeholder.com/1920x400/cccccc/1A4A7F?text=CMC+Auditores') no-repeat center center;
-    background-size: cover;
+/* Clases de estado para los mensajes */
+.status-loading { 
+    background-color: #E6F4FF; 
+    color: #1A4A7F; 
+    border: 1px solid #b8d4ee;
+    border-radius: 0.375rem;
+}
+.status-error { 
+    background-color: #F8D7DA; 
+    color: #721C24; 
+    border: 1px solid #f5c2c7;
+    border-radius: 0.375rem;
+}
+.status-info { 
+    background-color: #D1ECF1; 
+    color: #0C5460; 
+    border: 1px solid #bee5eb;
+    border-radius: 0.375rem;
 }
 
-.status-loading { background-color: #E6F4FF; color: #1A4A7F; }
-.status-error { background-color: #F8D7DA; color: #721C24; }
-.status-info { background-color: #D1ECF1; color: #0C5460; }
+/* Estilo para el icono de perfil en la Navbar */
+.profile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #e9ecef; /* Color de fondo gris claro */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    object-fit: cover
+}
+
+/* Estilos para los nuevos botones de paginación sutiles */
+.pagination-btn {
+    width: 32px;  /* Ancho fijo */
+    height: 32px; /* Alto fijo */
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1; /* Asegura centrado vertical del icono */
+}
+
+/* Estilo para botones de paginación deshabilitados */
+.pagination-btn:disabled,
+.pagination-btn.disabled {
+    background-color: var(--bs-light);
+    border-color: #dee2e6;
+    color: var(--bs-secondary);
+    opacity: 0.65;
+}
+
+/* Ajuste de foco para accesibilidad */
+.form-control:focus, .form-select:focus, .btn:focus {
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+    border-color: var(--bs-primary);
+}
+
+.btn-outline-secondary:focus {
+     box-shadow: 0 0 0 0.25rem rgba(var(--bs-secondary), 0.25);
+}
+
+/* Mueve la barra de scroll de la tabla a la parte superior */
+.table-responsive {
+    border-radius: 0.375rem;
+    /* Gira todo el contenedor 180 grados */
+    transform: rotate(180deg);
+    /* Invierte la dirección de scroll para que se sienta natural */
+    direction: rtl; 
+}
+
+/* Gira la tabla de vuelta para que se lea correctamente */
+.table-responsive .table {
+    transform: rotate(180deg);
+    /* Restaura la dirección del texto y contenido */
+    direction: ltr; 
+}
+
+.footer {
+    background-color: #2b353a; /* Fondo oscuro */
+    color: #c9c9c9;           /* Texto gris claro para buen contraste */
+    padding: 20px 0;          /* Espaciado vertical */
+    width: 100%;
+    font-family: Arial, sans-serif; /* Mejora la legibilidad de la fuente */
+}
+
+.footer-content-flex {
+    /* 1. Activa Flexbox para colocar elementos lado a lado */
+    display: flex; 
+    
+    /* 2. **CLAVE** Distribuye el espacio uniformemente entre los 4 bloques */
+    justify-content: space-evenly; 
+    
+    /* Centra los ítems si su altura variara */
+    align-items: center; 
+    
+    /* Limita el ancho del contenedor central */
+    max-width: 1400px; 
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+.footer-item {
+    /* Asegura que los textos no tengan margen extra */
+    margin: 0; 
+    /* Permite que los textos se envuelvan si la pantalla es muy pequeña */
+    text-align: center; /* Centra el texto dentro de su propio bloque */
+    /* Define un ancho flexible para que se ajusten bien */
+    flex-basis: 20%; 
+    font-size: 0.9em;
+}
+
+/* Estilo para los enlaces de contacto */
+.footer-item-info a {
+    color: #55b2c9; /* Un color turquesa/azul claro para destacar los enlaces */
+    text-decoration: none;
+}
+
+.footer-item-info a:hover {
+    text-decoration: underline;
+}
