@@ -90,8 +90,8 @@ function renderizarPaginaDetalle() {
                 <td class="text-end">$${formatCLP(fila.DESCUENTOS)}</td>
                 <td class="text-end">$${formatCLP(fila.COM_BASE)}</td>
                 <td class="text-end">$${formatCLP(fila.COM_EXTRA)}</td>
-                <td class="text-end fw-bold">$${formatCLP(fila.TOTAL_IMPONIBLE)}</td>
-                <td class="text-end fw-bold">$${formatCLP(fila.TOTAL_LIQUIDO)}</td>
+                <td class="text-end">$${formatCLP(fila.TOTAL_IMPONIBLE)}</td>
+                <td class="text-end">$${formatCLP(fila.TOTAL_LIQUIDO)}</td>
             </tr>
         `;
     });
