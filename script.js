@@ -1,5 +1,5 @@
 // --- Constantes y Estado Global ---
-const BASE_URL = 'http://localhost:8080/api'; // URL de tu backend
+const BASE_URL = 'http://localhost:8080/api';
 const ROWS_PER_PAGE = 50;
 let fullDetailData = [];
 let currentPage = 1;
@@ -13,6 +13,9 @@ const paginationControls = document.getElementById('pagination-controls');
 const prevPageBtn = document.getElementById('prev-page');
 const nextPageBtn = document.getElementById('next-page');
 const pageInfo = document.getElementById('page-info');
+
+// Formateador CLP
+const fmtCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 });
 
 // --- Inicialización ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -28,45 +31,43 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const clearFiltersBtn = document.getElementById('clear-filters-btn');
     if (clearFiltersBtn) {
-        clearFiltersBtn.addEventListener('click', () => {
-            detalleBody.innerHTML = ''; // Limpia la tabla
-            statusContainer.innerHTML = ''; // Limpia mensajes
-            statusContainer.className = '';
-            paginationControls.classList.add('d-none'); // Oculta paginación
-            // *** AJUSTE: Limpia los campos de filtro correctos ***
-            document.querySelector('input[placeholder="Nombre o RUN..."]').value = '';
-            document.querySelectorAll('input[type="date"]').forEach(input => input.value = '');
-        });
+        clearFiltersBtn.addEventListener('click', limpiarContenedores);
     }
 });
 
 async function manejarConsulta() {
-    mostrarMensaje("Conectando con la base de datos...", "loading");
-    detalleBody.innerHTML = ''; // Limpiamos la tabla anterior
+  mostrarMensaje("Conectando con el backend...", "loading");
+  detalleBody.innerHTML = '';
 
-    try {
-        await new Promise(resolve => setTimeout(resolve, 1500)); 
-        // *** AJUSTE: Llama a la simulación con nuevos datos ***
-        const datosSimulados = simularRespuestaAPI();
-
-        if (datosSimulados && datosSimulados.detalle.length > 0) {
-            statusContainer.innerHTML = ''; 
-            statusContainer.className = ''; 
-            
-            fullDetailData = datosSimulados.detalle;
-            currentPage = 1;
-            renderizarPaginaDetalle(); // Dibuja la primera página de datos
-        } else {
-            mostrarMensaje("No se encontraron datos de comisiones.", "info");
-            paginationControls.classList.add('d-none');
-        }
-
-    } catch (error) {
-        console.error("Error al obtener datos:", error);
-        mostrarMensaje("Error al conectar con el servidor. Verifique la consola.", "error");
-        paginationControls.classList.add('d-none');
+  try {
+    const resp = await fetch(`${BASE_URL}/sueldos`);
+    if (resp.status === 204) {
+      mostrarMensaje("No hay datos para el período configurado.", "info");
+      paginationControls.classList.add('d-none');
+      return;
     }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+    const data = await resp.json();  // ← lista de SueldoDTO
+    fullDetailData = Array.isArray(data) ? data : [];
+    if (fullDetailData.length === 0) {
+      mostrarMensaje("No se recibieron registros.", "info");
+      paginationControls.classList.add('d-none');
+      return;
+    }
+
+    statusContainer.innerHTML = '';
+    statusContainer.className = '';
+    currentPage = 1;
+    renderizarPaginaDetalle();
+
+  } catch (err) {
+    console.error(err);
+    mostrarMensaje("Error al conectar con el backend. Revisa la consola.", "error");
+    paginationControls.classList.add('d-none');
+  }
 }
+
 
 // *** FUNCIÓN ACTUALIZADA ***
 function renderizarPaginaDetalle() {
@@ -74,29 +75,25 @@ function renderizarPaginaDetalle() {
     
     const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
     const endIndex = startIndex + ROWS_PER_PAGE;
-    const datosPaginados = fullDetailData.slice(startIndex, endIndex);
+    const slice = fullDetailData.slice(startIndex, endIndex);
 
-    let htmlFilas = '';
-    datosPaginados.forEach(fila => {
-        // Formato para moneda chilena (sin decimales)
-        const formatCLP = (value) => value.toLocaleString('es-CL');
+    const rows = slice.map(item => {
+    const periodo = `${item.annoProceso ?? ''}-${String(item.mesProceso ?? '').padStart(2,'0')}`;
+    return `
+    <tr>
+      <td>${item.runAuditor ?? ''}</td>
+      <td>${item.nombreCompleto ?? ''}</td>
+      <td>${periodo}</td>
+      <td class="text-end">${fmtCLP.format(item.sueldoBase ?? 0)}</td>
+      <td class="text-end">${fmtCLP.format(item.totalComisionAuditor ?? 0)}</td>
+      <td class="text-end">${fmtCLP.format(item.totalImponible ?? 0)}</td>
+      <td class="text-end">${fmtCLP.format(item.descLegales ?? 0)}</td>
+      <td class="text-end">${fmtCLP.format(item.sueldoLiquido ?? 0)}</td>
+    </tr>
+  `}).join('');
 
-        htmlFilas += `
-            <tr>
-                <td>${fila.RUN_AUDITOR}</td>
-                <td>${fila.NOMBRE_AUDITOR}</td>
-                <td>${fila.NOMBRE_PROFESION}</td>
-                <td class="text-end">$${formatCLP(fila.SUELDO)}</td>
-                <td class="text-end">$${formatCLP(fila.DESCUENTOS)}</td>
-                <td class="text-end">$${formatCLP(fila.COM_BASE)}</td>
-                <td class="text-end">$${formatCLP(fila.COM_EXTRA)}</td>
-                <td class="text-end">$${formatCLP(fila.TOTAL_IMPONIBLE)}</td>
-                <td class="text-end">$${formatCLP(fila.TOTAL_LIQUIDO)}</td>
-            </tr>
-        `;
-    });
-    detalleBody.innerHTML = htmlFilas;
-    actualizarControlesPaginacion();
+  detalleBody.innerHTML = rows;
+  actualizarControlesPaginacion();
 }
 
 function actualizarControlesPaginacion() {
@@ -135,29 +132,11 @@ function limpiarContenedores() {
     detalleBody.innerHTML = '';
     fullDetailData = [];
     paginationControls.classList.add('d-none');
+    statusContainer.innerHTML = '';
+    statusContainer.className = '';
+    // Limpia filtros si los conservas:
+    const q = document.querySelector('input[placeholder="ID AUDITOR"]');
+    if (q) q.value = '';
+    document.querySelectorAll('input[type="date"]').forEach(i => i.value = '');
 }
 
-// *** FUNCIÓN DE SIMULACIÓN ACTUALIZADA ***
-function simularRespuestaAPI() {
-    const detalleLargo = Array.from({ length: 120 }, (_, i) => {
-        const sueldo = 850000;
-        const descuentos = Math.round(sueldo * 0.2); // 170000
-        const comBase = 150000;
-        const comExtra = Math.floor(Math.random() * 6 + 1) * 10000; // 10k to 60k
-        const totalImponible = sueldo + comBase + comExtra;
-        const totalLiquido = totalImponible - descuentos;
-
-        return {
-            RUN_AUDITOR: `12.345.${100 + i}-k`,
-            NOMBRE_AUDITOR: `Auditor de Prueba ${i + 1}`,
-            NOMBRE_PROFESION: i % 2 === 0 ? 'Contador Auditor' : 'Ingeniero Informático',
-            SUELDO: sueldo,
-            DESCUENTOS: descuentos,
-            COM_BASE: comBase,
-            COM_EXTRA: comExtra,
-            TOTAL_IMPONIBLE: totalImponible,
-            TOTAL_LIQUIDO: totalLiquido
-        };
-    });
-    return { detalle: detalleLargo };
-}

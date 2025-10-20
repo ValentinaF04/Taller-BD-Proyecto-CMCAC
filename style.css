@@ -6,20 +6,23 @@
     --bs-dark: #1F2937;
 }
 
+html, body {
+  height: 100%;
+}
+
 body {
-    background-color: var(--bs-light);
-    color: var(--bs-dark);
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--bs-light);
+  color: var(--bs-dark);
+}
 
 
-/* 2. Le decimos al contenido principal (<main>) 
-      que "crezca" para ocupar todo el espacio sobrante */
 main {
-    flex-grow: 1;
+    flex: 1 0 auto;
 }
-}
+
 
 .btn-primary {
     --bs-btn-bg: var(--bs-primary);
@@ -108,6 +111,7 @@ main {
 }
 
 .footer {
+    flex-shrink: 0;
     background-color: #2b353a; /* Fondo oscuro */
     color: #c9c9c9;           /* Texto gris claro para buen contraste */
     padding: 20px 0;          /* Espaciado vertical */
